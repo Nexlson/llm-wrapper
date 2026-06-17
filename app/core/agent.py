@@ -31,7 +31,13 @@ def create_agent(tools: list, system_prompt: str = "You are a helpful assistant.
     def tool_node(state: MessagesState):
         result = []
         for tool_call in state["messages"][-1].tool_calls:
-            t = tools_by_name[tool_call["name"]]
+            t = tools_by_name.get(tool_call["name"])
+            if t is None:
+                result.append(ToolMessage(
+                    content=f"Error: unknown tool '{tool_call['name']}'",
+                    tool_call_id=tool_call["id"],
+                ))
+                continue
             observation = t.invoke(tool_call["args"])
             result.append(ToolMessage(content=str(observation), tool_call_id=tool_call["id"]))
         return {"messages": result}

@@ -33,6 +33,8 @@ def divide(a: int, b: int) -> float:
         a: First int
         b: Second int
     """
+    if b == 0:
+        raise ValueError("Cannot divide by zero")
     return a / b
 
 

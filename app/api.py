@@ -1,6 +1,7 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from langchain_core.messages import HumanMessage
+from langgraph.errors import GraphRecursionError
 
 from app.features.calculator import agent as calculator_agent
 
@@ -18,7 +19,10 @@ def health():
 
 @app.post("/calculator")
 def calculator(request: InvokeRequest):
-    result = calculator_agent.invoke({"messages": [HumanMessage(content=request.message)]})
+    try:
+        result = calculator_agent.invoke({"messages": [HumanMessage(content=request.message)]})
+    except GraphRecursionError:
+        raise HTTPException(status_code=422, detail="Agent exceeded maximum recursion limit")
     return {
         "response": result["messages"][-1].content,
         "llm_calls": result["llm_calls"],
