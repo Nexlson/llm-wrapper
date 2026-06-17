@@ -38,8 +38,11 @@ def create_agent(tools: list, system_prompt: str = "You are a helpful assistant.
                     tool_call_id=tool_call["id"],
                 ))
                 continue
-            observation = t.invoke(tool_call["args"])
-            result.append(ToolMessage(content=str(observation), tool_call_id=tool_call["id"]))
+            try:
+                observation = t.invoke(tool_call["args"])
+                result.append(ToolMessage(content=str(observation), tool_call_id=tool_call["id"]))
+            except Exception as e:
+                result.append(ToolMessage(content=f"Error: {e}", tool_call_id=tool_call["id"]))
         return {"messages": result}
 
     def should_continue(state: MessagesState) -> Literal["tool_node", "__end__"]:
