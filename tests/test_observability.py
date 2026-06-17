@@ -1,14 +1,13 @@
 import os
 
 
-def test_get_langfuse_returns_none_without_env_vars():
+def test_create_callback_handler_returns_none_without_env_vars():
     os.environ.pop("LANGFUSE_PUBLIC_KEY", None)
     os.environ.pop("LANGFUSE_SECRET_KEY", None)
-    import app.core.observability as obs_module
-    obs_module._client = None  # reset singleton in case a prior test cached it
-    assert obs_module.get_langfuse() is None
+    from app.core.observability import create_callback_handler
+    assert create_callback_handler() is None
 
 
-def test_get_langfuse_is_importable():
-    from app.core.observability import get_langfuse
-    assert callable(get_langfuse)
+def test_create_callback_handler_is_importable():
+    from app.core.observability import create_callback_handler
+    assert callable(create_callback_handler)
