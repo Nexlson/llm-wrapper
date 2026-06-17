@@ -26,6 +26,7 @@ def create_agent(
     model_with_tools = model.bind_tools(tools)
     tools_by_name = {t.name: t for t in tools}
     lf = get_langfuse()
+    # ctx and generation_count are shared across invocations of the same agent — not safe for concurrent use
     ctx: dict = {}
     generation_count: list[int] = [0]
 
@@ -44,15 +45,15 @@ def create_agent(
                 )
 
         generation_count[0] += 1
-        input_messages = [{"role": "system", "content": system_prompt}] + [
-            {"role": m.type, "content": m.content} for m in state["messages"]
-        ]
 
         response = model_with_tools.invoke(
             [SystemMessage(content=system_prompt)] + state["messages"]
         )
 
         if lf and "trace" in ctx:
+            input_messages = [{"role": "system", "content": system_prompt}] + [
+                {"role": m.type, "content": m.content} for m in state["messages"]
+            ]
             usage_meta = response.usage_metadata or {}
             ctx["trace"].generation(
                 name=f"llm_call_{generation_count[0]}",
@@ -74,11 +75,16 @@ def create_agent(
     def tool_node(state: MessagesState):
         result = []
         for tool_call in state["messages"][-1].tool_calls:
-            t = tools_by_name[tool_call["name"]]
-            observation = t.invoke(tool_call["args"])
-            result.append(
-                ToolMessage(content=str(observation), tool_call_id=tool_call["id"])
-            )
+            t = tools_by_name.get(tool_call["name"])
+            if t is None:
+                result.append(ToolMessage(content=f"Error: unknown tool '{tool_call['name']}'", tool_call_id=tool_call["id"]))
+                continue
+            try:
+                observation = t.invoke(tool_call["args"])
+            except Exception as e:
+                result.append(ToolMessage(content=f"Error: {e}", tool_call_id=tool_call["id"]))
+                continue
+            result.append(ToolMessage(content=str(observation), tool_call_id=tool_call["id"]))
             if lf and "trace" in ctx:
                 ctx["trace"].span(
                     name=f"{tool_call['name']}_{state.get('llm_calls', 0)}",
