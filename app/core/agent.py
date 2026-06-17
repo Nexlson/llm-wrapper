@@ -60,7 +60,7 @@ def create_agent(
                 model=os.getenv("MODEL_NAME", "claude-sonnet-4-6"),
                 input=input_messages,
                 output=response.content or str(response.tool_calls),
-                usage_details={
+                usage={
                     "input": usage_meta.get("input_tokens", 0),
                     "output": usage_meta.get("output_tokens", 0),
                 },
