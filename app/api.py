@@ -26,4 +26,5 @@ def calculator(request: InvokeRequest):
     return {
         "response": result["messages"][-1].content,
         "llm_calls": result["llm_calls"],
+        "trace_id": result.get("trace_id", ""),
     }

@@ -41,4 +41,5 @@ def divide(a: int, b: int) -> float:
 agent = create_agent(
     tools=[add, multiply, divide],
     system_prompt="You are a helpful assistant tasked with performing arithmetic on a set of inputs.",
+    feature_name="calculator",
 )
