@@ -29,9 +29,7 @@ class TracedAgent:
             cfg.setdefault("metadata", {})
             cfg["metadata"] = {**cfg["metadata"], "langfuse_tags": [self._feature_name]}
             config = cfg
-        result = self._graph.invoke(input, config, **kwargs)
-        result["trace_id"] = handler.last_trace_id if handler else ""
-        return result
+        return self._graph.invoke(input, config, **kwargs)
 
 
 def create_agent(
